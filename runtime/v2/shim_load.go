@@ -100,14 +100,14 @@ func (m *ShimManager) loadShims(ctx context.Context) error {
 
 		// If we're on 1.6+ and specified custom path to the runtime binary, path will be saved in 'shim-binary-path' file.
 		if data, err := os.ReadFile(filepath.Join(bundle.Path, "shim-binary-path")); err == nil {
-			runtime = string(data)
+			runtime = string(data) // 注意这里，如果是 1.6+ ，则会在 shim-binary-path 记录 runtime binary，例如：/usr/bin/containerd-shim-runc-v2
 		} else if err != nil && !os.IsNotExist(err) {
 			log.G(ctx).WithError(err).Error("failed to read `runtime` path from bundle")
 		}
 
 		// Query runtime name from metadata store
 		if runtime == "" {
-			container, err := m.containers.Get(ctx, id)
+			container, err := m.containers.Get(ctx, id) // 通过数据库查询对应 id 的 container 信息，例如：/var/lib/containerd/io.containerd.metadata.v1.bolt/meta.db
 			if err != nil {
 				log.G(ctx).WithError(err).Errorf("loading container %s", id)
 				if err := mount.UnmountRecursive(filepath.Join(bundle.Path, "rootfs"), 0); err != nil {
@@ -116,10 +116,10 @@ func (m *ShimManager) loadShims(ctx context.Context) error {
 				bundle.Delete()
 				continue
 			}
-			runtime = container.Runtime.Name
+			runtime = container.Runtime.Name // 例如：io.containerd.runc.v2
 		}
 
-		runtime, err = m.resolveRuntimePath(runtime)
+		runtime, err = m.resolveRuntimePath(runtime) // 即将上面的 io.containerd.runc.v2 转化为 /usr/bin/containerd-shim-runc-v2
 		if err != nil {
 			bundle.Delete()
 			log.G(ctx).WithError(err).Error("failed to resolve runtime path")

@@ -161,7 +161,7 @@ can be used and modified as necessary as a custom configuration.`
 		signal.Notify(signals, handledSignals...)
 
 		// cleanup temp mounts
-		if err := mount.SetTempMountLocation(filepath.Join(config.Root, "tmpmounts")); err != nil {
+		if err := mount.SetTempMountLocation(filepath.Join(config.Root, "tmpmounts")); err != nil { // 默认 /var/lib/containerd/tmpmounts
 			return fmt.Errorf("creating temp mount location: %w", err)
 		}
 		// unmount all temp mounts on boot for the server
@@ -191,7 +191,7 @@ can be used and modified as necessary as a custom configuration.`
 		go func() {
 			defer close(chsrv)
 
-			server, err := server.New(ctx, config)
+			server, err := server.New(ctx, config) // 启动 containerd server
 			if err != nil {
 				select {
 				case chsrv <- srvResp{err: err}:
@@ -254,7 +254,7 @@ can be used and modified as necessary as a custom configuration.`
 		if err != nil {
 			return fmt.Errorf("failed to get listener for main ttrpc endpoint: %w", err)
 		}
-		serve(ctx, tl, server.ServeTTRPC)
+		serve(ctx, tl, server.ServeTTRPC) //  ttrpc
 
 		if config.GRPC.TCPAddress != "" {
 			l, err := net.Listen("tcp", config.GRPC.TCPAddress)
@@ -268,7 +268,7 @@ can be used and modified as necessary as a custom configuration.`
 		if err != nil {
 			return fmt.Errorf("failed to get listener for main endpoint: %w", err)
 		}
-		serve(ctx, l, server.ServeGRPC)
+		serve(ctx, l, server.ServeGRPC) // grpc
 
 		readyC := make(chan struct{})
 		go func() {

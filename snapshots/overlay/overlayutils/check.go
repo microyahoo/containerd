@@ -128,7 +128,7 @@ func IsPathOnTmpfs(d string) bool {
 //
 // The "userxattr" support is not exposed in "/sys/module/overlay/parameters".
 func NeedsUserXAttr(d string) (bool, error) {
-	if !userns.RunningInUserNS() {
+	if !userns.RunningInUserNS() { // 查看 /proc/self/uid_map
 		// we are the real root (i.e., the root in the initial user NS),
 		// so we do never need "userxattr" opt.
 		return false, nil

@@ -37,7 +37,7 @@ var (
 
 func init() {
 	// register the default compression handler
-	RegisterProcessor(compressedHandler)
+	RegisterProcessor(compressedHandler) // 注册 compression handler
 }
 
 // RegisterProcessor registers a stream processor for media-types

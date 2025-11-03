@@ -50,7 +50,7 @@ func init() {
 				return nil, errors.New("invalid overlay configuration")
 			}
 
-			root := ic.Root
+			root := ic.Root // 默认 /var/lib/containerd/io.containerd.snapshotter.v1.overlayfs
 			if config.RootPath != "" {
 				root = config.RootPath
 			}
@@ -60,7 +60,7 @@ func init() {
 				oOpts = append(oOpts, overlay.WithUpperdirLabel)
 			}
 			if !config.SyncRemove {
-				oOpts = append(oOpts, overlay.AsynchronousRemove)
+				oOpts = append(oOpts, overlay.AsynchronousRemove) // 默认是 AsynchronousRemove
 			}
 
 			if len(config.MountOptions) > 0 {
@@ -68,7 +68,7 @@ func init() {
 			}
 
 			ic.Meta.Exports["root"] = root
-			return overlay.NewSnapshotter(root, oOpts...)
+			return overlay.NewSnapshotter(root, oOpts...) // 创建 overlay snapshotter
 		},
 	})
 }

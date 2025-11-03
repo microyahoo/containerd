@@ -49,7 +49,7 @@ type InitContext struct {
 func NewContext(ctx context.Context, r *Registration, plugins *Set, root, state string) *InitContext {
 	return &InitContext{
 		Context: ctx,
-		Root:    filepath.Join(root, r.URI()),
+		Root:    filepath.Join(root, r.URI()), // 注意这里加上了 uri
 		State:   filepath.Join(state, r.URI()),
 		Meta: &Meta{
 			Exports: map[string]string{},

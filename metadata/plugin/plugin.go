@@ -133,7 +133,7 @@ func init() {
 				}
 			}
 
-			path := filepath.Join(ic.Root, "meta.db")
+			path := filepath.Join(ic.Root, "meta.db") // 默认 /var/lib/containerd/io.containerd.metadata.v1.bolt/meta.db
 			ic.Meta.Exports["path"] = path
 
 			options := *bolt.DefaultOptions

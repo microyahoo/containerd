@@ -130,7 +130,7 @@ func (r *Registration) Init(ic *InitContext) *Plugin {
 		Registration: r,
 		Config:       ic.Config,
 		Meta:         ic.Meta,
-		instance:     p,
+		instance:     p, // 初始化实例
 		err:          err,
 	}
 }

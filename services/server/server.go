@@ -67,9 +67,9 @@ import (
 // CreateTopLevelDirectories creates the top-level root and state directories.
 func CreateTopLevelDirectories(config *srvconfig.Config) error {
 	switch {
-	case config.Root == "":
+	case config.Root == "": // 默认 /var/lib/containerd
 		return errors.New("root must be specified")
-	case config.State == "":
+	case config.State == "": // 默认 /run/containerd
 		return errors.New("state must be specified")
 	case config.Root == config.State:
 		return errors.New("root and state must be different paths")
@@ -120,7 +120,7 @@ func New(ctx context.Context, config *srvconfig.Config) (*Server, error) {
 		return nil, err
 	}
 	for id, p := range config.StreamProcessors {
-		diff.RegisterProcessor(diff.BinaryHandler(id, p.Returns, p.Accepts, p.Path, p.Args, p.Env))
+		diff.RegisterProcessor(diff.BinaryHandler(id, p.Returns, p.Accepts, p.Path, p.Args, p.Env)) // 注册 stream processor
 	}
 
 	serverOpts := []grpc.ServerOption{
@@ -206,7 +206,7 @@ func New(ctx context.Context, config *srvconfig.Config) (*Server, error) {
 	for _, r := range config.RequiredPlugins {
 		required[r] = struct{}{}
 	}
-	for _, p := range plugins {
+	for _, p := range plugins { // 排序过后的 plugins
 		id := p.URI()
 		reqID := id
 		if config.GetVersion() == 1 {
@@ -218,7 +218,7 @@ func New(ctx context.Context, config *srvconfig.Config) (*Server, error) {
 		initContext := plugin.NewContext(
 			ctx,
 			p,
-			initialized,
+			initialized, // 已经初始化过的 plugins
 			config.Root,
 			config.State,
 		)
@@ -238,7 +238,7 @@ func New(ctx context.Context, config *srvconfig.Config) (*Server, error) {
 			}
 			initContext.Config = pc
 		}
-		result := p.Init(initContext)
+		result := p.Init(initContext) // 初始化 plugin
 		if err := initialized.Add(result); err != nil {
 			return nil, fmt.Errorf("could not add plugin result to plugin set: %w", err)
 		}

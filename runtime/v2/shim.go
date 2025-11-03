@@ -70,7 +70,7 @@ func loadAddress(path string) ([]byte, error) {
 }
 
 func loadShim(ctx context.Context, bundle *Bundle, onClose func()) (_ ShimInstance, retErr error) {
-	address, err := loadAddress(filepath.Join(bundle.Path, "address"))
+	address, err := loadAddress(filepath.Join(bundle.Path, "address")) // 读取 bundle 目录下的 address，例如：unix:///run/containerd/s/c6ed180a37cfae77d97598d34299b7dccc044932b38a1cbb1e9504938856f595
 	if err != nil {
 		return nil, err
 	}

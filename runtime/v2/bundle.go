@@ -130,17 +130,17 @@ func (b *Bundle) Delete() error {
 	work, werr := os.Readlink(filepath.Join(b.Path, "work"))
 	rootfs := filepath.Join(b.Path, "rootfs")
 	if runtime.GOOS != "darwin" {
-		if err := mount.UnmountRecursive(rootfs, 0); err != nil {
+		if err := mount.UnmountRecursive(rootfs, 0); err != nil { // 递归 umount  rootfs
 			return fmt.Errorf("unmount rootfs %s: %w", rootfs, err)
 		}
 	}
-	if err := os.Remove(rootfs); err != nil && !os.IsNotExist(err) {
+	if err := os.Remove(rootfs); err != nil && !os.IsNotExist(err) { // 删除 rootfs
 		return fmt.Errorf("failed to remove bundle rootfs: %w", err)
 	}
-	err := atomicDelete(b.Path)
+	err := atomicDelete(b.Path) // 原子删除 bundle path
 	if err == nil {
 		if werr == nil {
-			return atomicDelete(work)
+			return atomicDelete(work) // 原子删除 bundle 下的 work link 对应的目录
 		}
 		return nil
 	}

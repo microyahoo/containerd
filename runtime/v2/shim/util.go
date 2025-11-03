@@ -93,12 +93,12 @@ func Command(ctx context.Context, config *CommandConfig) (*exec.Cmd, error) {
 // empty string returns means runtime name is invalid
 func BinaryName(runtime string) string {
 	// runtime name should format like $prefix.name.version
-	parts := strings.Split(runtime, ".")
+	parts := strings.Split(runtime, ".") // 例如：io.containerd.runc.v2
 	if len(parts) < 2 || parts[0] == "" {
 		return ""
 	}
 
-	return fmt.Sprintf(shimBinaryFormat, parts[len(parts)-2], parts[len(parts)-1])
+	return fmt.Sprintf(shimBinaryFormat, parts[len(parts)-2], parts[len(parts)-1]) // 例如: containerd-shim-runc-v2
 }
 
 // BinaryPath returns the full path for the shim binary from the runtime name,

@@ -82,11 +82,11 @@ func init() {
 			ss := metadata.NewSandboxStore(m.(*metadata.DB))
 			events := ep.(*exchange.Exchange)
 
-			shimManager, err := NewShimManager(ic.Context, &ManagerConfig{
-				Root:         ic.Root,
-				State:        ic.State,
-				Address:      ic.Address,
-				TTRPCAddress: ic.TTRPCAddress,
+			shimManager, err := NewShimManager(ic.Context, &ManagerConfig{ // 这里会加载已经存在的 tasks
+				Root:         ic.Root,         // 默认 /var/lib/containerd/io.containerd.runtime.v2.task
+				State:        ic.State,        // 默认 /run/containerd/io.containerd.runtime.v2.task
+				Address:      ic.Address,      // 默认 /run/containerd/containerd.sock
+				TTRPCAddress: ic.TTRPCAddress, // 默认 /run/containerd/containerd.sock.ttrpc
 				Events:       events,
 				Store:        cs,
 				SchedCore:    config.SchedCore,
@@ -150,7 +150,7 @@ func NewShimManager(ctx context.Context, config *ManagerConfig) (*ShimManager, e
 		sandboxStore:           config.SandboxStore,
 	}
 
-	if err := m.loadExistingTasks(ctx); err != nil {
+	if err := m.loadExistingTasks(ctx); err != nil { // 加载已经存在的 tasks
 		return nil, err
 	}
 

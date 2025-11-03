@@ -126,7 +126,7 @@ func NewSnapshotter(root string, opts ...Opt) (snapshots.Snapshotter, error) {
 		}
 	}
 
-	if !hasOption(config.mountOptions, "index", false) && supportsIndex() {
+	if !hasOption(config.mountOptions, "index", false) && supportsIndex() { // 检查 /sys/module/overlay/parameters/index 文件
 		config.mountOptions = append(config.mountOptions, "index=off")
 	}
 
